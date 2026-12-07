@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Инвентарь">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e1411">
+<title>Bar Inventory</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1411;--c:#161f1a;--c2:#212d26;--ink:#e8efea;--mu:#8a9c91;--ln:#26342b;--g:#2fb27a;--gd:#1d3d2d;--r:#ef8379;--rd:#3a1f1c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Roboto,sans-serif}
+button{border:0;border-radius:12px;padding:0 14px;min-height:44px;font:600 14px system-ui;color:var(--ink);background:var(--c2);cursor:pointer}
+button:active{filter:brightness(1.3)}button:disabled{opacity:.3}
+button.primary{background:var(--g);color:#04170e}button.danger{color:var(--r);background:var(--rd)}button.dark{background:#33463b}
+input{font:inherit;font-size:16px;color:var(--ink);background:#0b110e;border:1px solid var(--ln);border-radius:12px;padding:0 12px;min-height:44px;width:100%;min-width:0}
+header{position:sticky;top:0;z-index:5;background:#0e1411f2;backdrop-filter:blur(8px);padding:calc(8px + env(safe-area-inset-top)) 12px 9px;border-bottom:1px solid var(--ln)}
+.w{max-width:760px;margin:auto}.h1{display:flex;gap:8px;align-items:center}
+.seg{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--c);border-radius:13px;padding:3px}.seg button{min-height:38px;padding:0 2px;font-size:13px;background:none;color:var(--mu)}.seg .on{background:var(--g);color:#04170e}
+.ib{width:44px;padding:0;font-size:19px}
+.bar{height:3px;background:var(--ln);margin:9px 0;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);width:0;transition:width .3s}
+.f{display:flex;gap:6px;align-items:center;margin-top:8px}.chip{min-height:34px;padding:0 12px;border-radius:30px;font-size:13px;background:var(--c);color:var(--mu)}.chip.on{background:var(--gd);color:#7fe0b0}
+.cnt{margin-left:auto;font-size:12px;color:var(--mu);white-space:nowrap}
+main{max-width:760px;margin:auto;padding:10px 12px 0}
+.it{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--c);border:1px solid var(--ln);border-left:3px solid var(--ln);border-radius:14px;padding:9px 9px 9px 12px;margin-bottom:7px}.it.c{border-left-color:var(--g)}
+.nm{font-weight:650;line-height:1.25;overflow-wrap:anywhere}.un{font-size:12px;color:var(--mu);margin-top:2px}
+.ct{display:grid;grid-template-columns:44px 62px 44px;gap:5px}.ct button{padding:0;font-size:20px}.ct .v{font-size:19px;font-weight:750;background:#0b110e;font-variant-numeric:tabular-nums}
+.empty{padding:34px 14px;text-align:center;color:var(--mu);border:1px dashed var(--ln);border-radius:14px}
+#nx{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;min-height:48px;border-radius:30px;box-shadow:0 6px 20px #000a}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.small{font-size:12px;color:var(--mu);line-height:1.45}.hidden{display:none!important}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.q4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.big{font-size:40px;font-weight:800;text-align:center;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.bkitem{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln)}.bkbtns{display:flex;gap:6px}.bkbtns button{min-height:38px;padding:0 11px;font-size:13px}
+dialog{background:var(--c);color:var(--ink);border:0;border-radius:18px;padding:18px;width:min(92vw,460px);box-shadow:0 15px 60px #0006}dialog::backdrop{background:#0009}
+dialog.s{margin:auto auto 0;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto;-webkit-overflow-scrolling:touch;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+dialog h2{margin:0 0 12px;font-size:17px;overflow-wrap:anywhere}dialog label{display:block;font-size:13px;color:var(--mu);margin:10px 0 5px}
+.it.bl{animation:bl .55s ease-in-out 4;position:relative;z-index:1}@keyframes bl{0%,100%{background:var(--c)}50%{background:#6b5a0f;border-color:#ffd84a;box-shadow:0 0 0 3px #ffd84a,0 0 22px #ffd84a99}}
+.df{position:absolute;right:10px;top:-12px;background:#ffd84a;color:#241d00;font-weight:800;font-size:13px;padding:3px 10px;border-radius:20px;white-space:nowrap;box-shadow:0 2px 8px #0008}
+.hs{max-height:12vh;max-height:12dvh;overflow:auto;margin:0 0 10px;background:#0b110e;border-radius:12px;padding:0 10px}.hr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--ln)}.hr:last-child{border:0}
+html,body{overscroll-behavior-y:contain}dialog{overscroll-behavior:contain}#ai{font-size:22px;text-align:right}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.kp button{min-height:40px;font-size:19px;padding:0}.kp button:last-child{background:var(--g);color:#04170e}
+.tt{display:grid;gap:1px;text-align:right;font-size:12px;color:var(--mu);white-space:nowrap}.tt b{font-size:20px;color:var(--ink)}
+#sh{padding-top:0;padding-bottom:0}.shh{position:sticky;top:0;z-index:2;background:var(--c);display:flex;align-items:center;gap:8px;padding:14px 0 8px}.shh h2{flex:1;margin:0}#shx{width:40px;min-height:40px;padding:0;font-size:18px}
+.shf{position:sticky;bottom:0;z-index:2;background:var(--c);padding:8px 0 calc(10px + env(safe-area-inset-bottom))}
+.wm{text-align:center;font-size:11px;color:var(--mu);opacity:.75;padding:14px 12px 96px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#2a372f;color:#fff;padding:10px 15px;border-radius:30px;font-size:13px;z-index:30;display:none;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="w">
+<div class="h1"><button class="ib" id="mn" aria-label="Меню">☰</button><div class="seg" id="pp"><button data-p="Сотрудник 1">Сотр. 1</button><button data-p="Сотрудник 2">Сотр. 2</button><button data-p="total">Общее</button></div><button class="ib" id="undoBtn" aria-label="Назад">↶</button><button class="ib" id="redoBtn" aria-label="Вперёд">↷</button></div>
+<div class="bar"><i id="pb"></i></div>
+<input id="q" type="search" placeholder="Поиск по названию">
+<div class="f"><span class="cnt" id="ct"></span></div>
+</div></header>
+<main id="L"></main>
+<div class="wm"><button class="chip on" id="lg2" style="margin-bottom:10px">Română</button><br>Создано с помощью Claude · Anthropic</div>
+<div class="toast" id="toast"></div>
+<input id="fileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden"><input id="jsonInput" type="file" accept=".json,.txt,application/json,text/plain" class="hidden">
+<dialog id="mu" class="s"><h2 id="mt"></h2>
+<div class="gr"><button id="lg" style="grid-column:1/-1">Română</button><button class="primary" id="importBtn">Импорт Excel</button><button id="exportBtn">Экспорт Excel</button><button id="backupBtn">Поделиться</button><button id="mergeBtn">Принять файл</button><button id="backupsBtn" style="grid-column:1/-1">Копии</button><button id="wkBtn" style="grid-column:1/-1">Экран не гаснет: выкл</button><button id="instBtn" style="grid-column:1/-1">Установить как приложение</button><button id="addItemBtn">+ Позиция</button><button id="renameBtn">Название</button><button class="danger" id="clearBtn" style="grid-column:1/-1">Очистить всё</button></div>
+<div class="small" style="margin:10px 0 12px">Оба сотрудника импортируют один и тот же бланк и считают на своих телефонах, выбрав каждый своего сотрудника. Потом нажмите «Поделиться» и отправьте файл напрямую, например в Telegram. Второй сотрудник открывает его через «Принять файл»: чужие количества запишутся в колонку второго сотрудника, а ваши не изменятся.</div>
+<button class="primary" style="width:100%">Закрыть</button></dialog>
+<dialog id="sh" class="s"><div class="shh"><h2 id="shn"></h2><button id="shx" aria-label="Закрыть">✕</button></div><div class="big" id="shv"></div><div class="small" style="margin:0 2px 4px">История изменений</div><div class="hs" id="hs"></div>
+<div class="q4" id="qc"></div>
+<input id="ai" readonly inputmode="none" placeholder="Сколько: 0,5 или 12*6" autocomplete="off"><div class="small" id="pv" style="min-height:18px;margin:4px 2px 0"></div><div class="kp"><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="⌫">⌫</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="×">×</button><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="+">+</button><button data-k="C">C</button><button data-k="0">0</button><button data-k=",">,</button><button data-k="=">=</button></div>
+<div class="gr" style="margin:8px 0"><button class="primary" id="ad">Добавить</button><button class="danger" id="sb">Вычесть</button></div>
+<div class="gr" style="margin-bottom:8px"><button id="rs">Сбросить</button><button class="danger" id="dl">Удалить позицию</button></div>
+<div class="shf"><button class="primary" id="shc" style="width:100%">Готово</button></div></dialog>
+<dialog id="itemDialog">
+  <h2 id="dialogTitle">Новая позиция</h2>
+  <label>Название</label><input id="newName" placeholder="Название товара">
+  <label>Категория (необязательно)</label><input id="newCategory" placeholder="Напитки, сиропы...">
+  <label>Единица измерения</label><input id="newUnit" placeholder="шт., бут., л, кг">
+  <div class="row" style="margin-top:14px"><button id="cancelItem">Отмена</button><button class="primary" id="saveItem">Сохранить</button></div>
+</dialog>
+
+<input id="bkFileInput" type="file" accept=".json" class="hidden">
+<dialog id="backupDialog" style="max-height:85vh;overflow:auto">
+  <h2>Резервные копии</h2>
+  <div class="row"><button id="bkCreate" class="primary">Создать копию</button><button id="bkDownload">Скачать файл</button><button id="bkFromFile">Из файла</button></div>
+  <div id="bkList" style="margin-top:12px"></div>
+  <div class="small" style="margin-top:8px">Авто-копия делается раз в минуту, если что-то изменилось, и при сворачивании приложения. Хранятся последние 20 авто и 12 ручных. Копии лежат в памяти браузера: если очистить данные сайта, они пропадут, поэтому важное сохраняй файлом.</div>
+  <div style="margin-top:14px"><button id="closeBackups" class="primary" style="width:100%">Закрыть</button></div>
+</dialog>
+<script>
+let state={name:"Новая инвентаризация",items:[],version:1};
+let undoStack=[],redoStack=[],lastSnap=JSON.stringify(state);
+const $=id=>document.getElementById(id);
+let P=localStorage.getItem("bi-p")||"Сотрудник 1",mode="all",touched=new Set(),cur=null,view="emp";const person=()=>P;
+const storageKey="bar-inventory-v1";
+const backupKey="bar-inventory-v1-backups";
+let lang=localStorage.getItem("bi-lang")==="ro"?"ro":"ru";const PL=p=>(lang==="ro"?"A":"С")+p;
+const RO={"+ Позиция":"+ Poziție","Вперёд":"Înainte","Меню":"Meniu","Назад":"Înapoi","Название товара":"Denumirea produsului","Напитки, сиропы...":"Băuturi, siropuri...","Поиск по названию":"Caută după denumire","Посчитать":"Calculează","Сколько: 0,5 или 12*6":"Cât: 0,5 sau 12*6","шт., бут., л, кг":"buc., sticle, l, kg",
+"Авто-копия делается раз в минуту, если что-то изменилось, и при сворачивании приложения. Хранятся последние 20 авто и 12 ручных. Копии лежат в памяти браузера: если очистить данные сайта, они пропадут, поэтому важное сохраняй файлом.":"Copia automată se face o dată pe minut, dacă s-a schimbat ceva, și la minimizarea aplicației. Se păstrează ultimele 20 automate și 12 manuale. Copiile sunt în memoria browserului: dacă ștergi datele site-ului, dispar, deci salvează ce e important într-un fișier.",
+"Все":"Toate","Вычесть":"Scade","Готово":"Gata","Добавить":"Adaugă","Единица измерения":"Unitate de măsură","Закрыть":"Închide","Из файла":"Din fișier","Импорт Excel":"Import Excel","История изменений":"Istoricul modificărilor","Категория (необязательно)":"Categorie (opțional)","Копии":"Copii","Название":"Denumire","Не посчитано":"Nenumărate","Посчитано":"Numărate","Новая позиция":"Poziție nouă",
+"Оба сотрудника импортируют один и тот же бланк и считают на своих телефонах, выбрав каждый своего сотрудника. Потом нажмите «Поделиться» и отправьте файл напрямую, например в Telegram. Второй сотрудник открывает его через «Принять файл»: чужие количества запишутся в колонку второго сотрудника, а ваши не изменятся.":"Ambii angajați importă același formular și numără pe telefoanele lor, fiecare cu angajatul său. Apoi apasă „Distribuie” și trimite fișierul direct, de ex. în Telegram. Celălalt angajat îl deschide prin „Primește fișierul”: cantitățile lui se scriu în coloana lui, iar ale tale nu se schimbă.",
+"Объединить":"Unește","Отмена":"Anulează","Очистить всё":"Șterge tot","Очистить все количества и историю у обоих сотрудников? Каталог позиций сохранится. Отменить можно кнопкой ↶.":"Ștergi toate cantitățile și istoricul ambilor angajați? Catalogul de poziții se păstrează. Poți anula cu butonul ↶.","Всё очищено":"Totul a fost șters","Поделиться":"Distribuie","Поделиться не поддерживается, файл скачан":"Partajarea nu e acceptată, fișierul a fost descărcat","Резервные копии":"Copii de rezervă","Сбросить":"Resetează","Сводка":"Rezumat","Скачать файл":"Descarcă fișierul","Создано с помощью Claude · Anthropic":"Creat cu ajutorul Claude · Anthropic","Создать копию":"Creează copie","Сотрудник 1":"Angajat 1","Сотрудник 2":"Angajat 2","Сохранить":"Salvează","Удалить позицию":"Șterge poziția","Экспорт Excel":"Export Excel","↓ Дальше":"↓ Următorul",
+"Нечего отменять":"Nimic de anulat","Отменено":"Anulat","Нечего возвращать":"Nimic de refăcut","Возвращено":"Refăcut","Авто":"Auto","Вручную":"Manual","Перед восстановлением":"Înainte de restaurare","Позиций":"Poziții","последняя":"ultima","Копий пока нет":"Încă nu sunt copii","Восстановить":"Restaurează","показано":"afișate","Всё посчитано":"Totul e numărat","Ничего не найдено":"Nimic găsit","Меню → Импорт Excel или + Позиция":"Meniu → Import Excel sau + Poziție",
+"было до истории":"înainte de istoric","сброс":"resetare","отмечено: 0":"marcat: 0","Пока пусто":"Încă gol","Введи число, например 12*6":"Introdu un număr, de ex. 12*6","сброшена":"resetată","удалена":"ștearsă","Позиция удалена":"Poziție ștearsă","Не могу посчитать":"Nu pot calcula","Непосчитанных нет":"Nu sunt poziții nenumărate","Название инвентаризации":"Denumirea inventarului","Укажи название":"Indică denumirea","Позиция добавлена":"Poziție adăugată",
+"В файле не найдены строки с товарами":"Nu s-au găsit rânduri cu produse în fișier","Не удалось определить названия позиций":"Nu s-au putut determina denumirile pozițiilor","Библиотека Excel ещё не загружена. Подключись к интернету и перезагрузи приложение либо сохрани файл как CSV.":"Biblioteca Excel nu este încă încărcată. Conectează-te la internet și reîncarcă aplicația sau salvează fișierul ca CSV.","Нет позиций для экспорта":"Nu sunt poziții de exportat","Позиция":"Poziție","Количество":"Cantitate","История":"Istoric","Инвентаризация":"Inventar","Новая инвентаризация":"Inventar nou",
+"Файл передачи создан":"Fișierul de transfer a fost creat","Это не файл передачи Bar Inventory":"Acesta nu este un fișier de transfer Bar Inventory","Этот файл уже объединён":"Acest fișier a fost deja unit","Список импортирован":"Lista a fost importată","Количество очищено":"Cantitățile au fost șterse","Нет позиций для копии":"Nu sunt poziții pentru copie","Копия создана":"Copie creată","Такая копия уже есть":"Această copie există deja","Не хватило места в памяти, скачай файл":"Memorie insuficientă, descarcă fișierul","Файл копии создан":"Fișierul copiei a fost creat","Это не файл копии Bar Inventory":"Acesta nu este un fișier de copie Bar Inventory","Удалить эту копию?":"Ștergi această copie?","Копия восстановлена":"Copia a fost restaurată","без изменений":"fără modificări",
+"заполнено":"completate","позиций":"poziții","Сумма количеств":"Suma cantităților","Сумма общая только справочная: единицы измерения у товаров могут различаться.":"Suma este orientativă: unitățile de măsură ale produselor pot diferi.",
+"Сотр. 1":"Ang. 1","Сотр. 2":"Ang. 2","Общее":"Total","Экран не гаснет: вкл":"Ecranul nu se stinge: pornit","Экран не гаснет: выкл":"Ecranul nu se stinge: oprit","Экран будет гаснуть как обычно":"Ecranul se va stinge ca de obicei","Экран не гаснет, пока приложение открыто":"Ecranul nu se stinge cât timp aplicația e deschisă","Установить как приложение":"Instalează ca aplicație","Установка работает только когда приложение открыто по ссылке https (например, GitHub Pages), а не из файла на телефоне.":"Instalarea funcționează doar când aplicația e deschisă printr-un link https (de ex. GitHub Pages), nu dintr-un fișier de pe telefon.","iPhone: открой эту ссылку в Safari, нажми «Поделиться» (квадрат со стрелкой) → «На экран «Домой»» → «Добавить».":"iPhone: deschide linkul în Safari, apasă „Distribuie” (pătratul cu săgeată) → „Adaugă pe ecranul principal” → „Adaugă”.","Android: в Chrome нажми меню ⋮ → «Установить приложение» (или «Добавить на главный экран»).":"Android: în Chrome apasă meniul ⋮ → „Instalează aplicația” (sau „Adaugă pe ecranul principal”).","Принять файл":"Primește fișierul","QR: показать":"QR: afișează","QR: сканировать":"QR: scanează","Всего":"Total","Изменений нет":"Nicio modificare","В файле нет данных другого сотрудника. Проверь, что на втором телефоне выбран другой сотрудник.":"Fișierul nu conține datele celuilalt angajat. Verifică dacă pe celălalt telefon e ales alt angajat.","Камера недоступна. Вставь текст QR-кода:":"Camera nu e disponibilă. Lipește textul codului QR:","Библиотека QR не загружена. Нужен интернет при первом запуске.":"Biblioteca QR nu este încărcată. Ai nevoie de internet la prima pornire.","Каталоги не совпадают (разный бланк)":"Cataloagele nu coincid (formular diferit)","Это данные того же сотрудника":"Acestea sunt datele aceluiași angajat","Это не QR Bar Inventory":"Acesta nu este un cod QR Bar Inventory","Слишком много данных для QR, используй файл":"Prea multe date pentru QR, folosește fișierul","Наведи камеру на QR-код второго сотрудника":"Îndreaptă camera spre codul QR al celuilalt angajat","Покажи этот код второму сотруднику. Передаются только твои количества, без истории.":"Arată acest cod celuilalt angajat. Se transmit doar cantitățile tale, fără istoric.","Ошибка импорта: ":"Eroare la import: ","Не удалось объединить: ":"Nu s-a putut uni: ","Не удалось восстановить: ":"Nu s-a putut restaura: "};
+const RX=[[/^Удалить «([\s\S]*)»\? Количества обоих сотрудников тоже удалятся \(можно отменить кнопкой ↶\)\.$/,m=>`Ștergi «${m[1]}»? Cantitățile ambilor angajați vor fi șterse (poți anula cu butonul ↶).`],
+[/^Обновить список по Excel \((\d+) позиций\)\? Введённые количества и история сохранятся\.$/,m=>`Actualizezi lista din Excel (${m[1]} poziții)? Cantitățile introduse și istoricul se păstrează.`],
+[/^Импортировано позиций: (\d+)(?:; сохранены данные у (\d+))?(?:; оставлено старых с данными: (\d+))?$/,m=>`Poziții importate: ${m[1]}`+(m[2]?`; date păstrate la ${m[2]}`:"")+(m[3]?`; păstrate vechi cu date: ${m[3]}`:"")],
+[/^Объединено: (\d+); добавлено новых: (\d+)$/,m=>`Unite: ${m[1]}; adăugate noi: ${m[2]}`],
+[/^Очистить количества сотрудника «([\s\S]*)»\? Каталог и данные второго сотрудника сохранятся\.$/,m=>`Ștergi cantitățile angajatului «${T(m[1])}»? Catalogul și datele celuilalt angajat se păstrează.`],
+[/^Восстановить из файла \((\d+) позиций\)\? Текущие данные будут заменены, это можно отменить кнопкой «Назад»\.$/,m=>`Restaurezi din fișier (${m[1]} poziții)? Datele curente vor fi înlocuite, poți anula cu butonul «Înapoi».`],
+[/^Восстановить копию от (.*) \((\d+) позиций\)\? Текущие данные будут заменены, это можно отменить кнопкой «Назад»\.(?:\nПоследняя тронутая позиция: «([\s\S]*)»)?$/,m=>`Restaurezi copia din ${m[1]} (${m[2]} poziții)? Datele curente vor fi înlocuite, poți anula cu butonul «Înapoi».`+(m[3]?`\nUltima poziție modificată: «${m[3]}»`:"")],
+[/^Восстановлено\. Последняя позиция: «([\s\S]*?)»(?: \(([^)]*)\))? · ([\s\S]*)$/,m=>`Restaurat. Ultima poziție: «${m[1]}»${m[2]?" ("+T(m[2])+")":""} · ${T(m[3])}`],
+[/^Получено: обновлено (\d+), новых (\d+)$/,m=>`Primit: ${m[1]} actualizate, ${m[2]} noi`],
+[/^Получено от (.*): позиций (\d+)$/,m=>`Primit de la ${T(m[1])}: ${m[2]} poziții`],
+[/^Добавить (.+) к (.+)\? Это намного больше обычного\.$/,m=>`Adaugi ${m[1]} la ${m[2]}? E mult mai mult decât de obicei.`],
+[/^(Отменено|Возвращено): «([\s\S]*)» · ([\s\S]*?)(?: \(\+(\d+)\))?$/,m=>`${T(m[1])}: «${m[2]}» · ${T(m[3])}${m[4]?" (+"+m[4]+")":""}`],
+[/^В файле данные «(.*)», у тебя выбран тот же сотрудник\. Записать их как «(.*)»\?$/,m=>`În fișier sunt datele «${T(m[1])}», la tine e ales același angajat. Le scrii ca «${T(m[2])}»?`]];
+function T(s){if(lang!=="ro"||typeof s!=="string")return s;if(RO[s])return RO[s];for(const[r,f]of RX){let m=s.match(r);if(m)return f(m)}let i=s.indexOf(": ");if(i>0&&RO[s.slice(0,i+2)])return RO[s.slice(0,i+2)]+T(s.slice(i+2));return s}
+{const c=window.confirm.bind(window),a=window.alert.bind(window),p=window.prompt.bind(window);window.confirm=m=>c(T(m));window.alert=m=>a(T(m));window.prompt=(m,d)=>p(T(m),d)}
+const ORG=new WeakMap(),OA=new WeakMap(),CY=/[А-Яа-яЁё]/;
+function applyDom(){let tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),ns=[],n;while(n=tw.nextNode())ns.push(n);
+ ns.forEach(n=>{let p=n.parentElement;if(!p||p.closest("#L,#hs,#bkList,#summaryContent,#shn,#mt,#toast,#lg,#lg2,script,style"))return;let o=ORG.get(n);if(o===undefined){o=n.nodeValue;if(!CY.test(o))return;ORG.set(n,o)}let m=o.match(/^(\s*)([\s\S]*?)(\s*)$/);n.nodeValue=m[1]+T(m[2])+m[3]});
+ document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el=>{let o=OA.get(el)||{};["placeholder","aria-label","title"].forEach(a=>{if(!el.hasAttribute(a))return;if(o[a]===undefined){let v=el.getAttribute(a);if(!CY.test(v))return;o[a]=v}el.setAttribute(a,T(o[a]))});OA.set(el,o)})}
+function setLang(l){lang=l;localStorage.setItem("bi-lang",l);document.documentElement.lang=l;$("lg").textContent=$("lg2").textContent=l==="ro"?"Русский":"Română";applyDom();wkLabel();render();if($("backupDialog").open)renderBackups();if($("sh").open)shUp()}
+function toast(s,ms){let t=$("toast");t.textContent=T(s);t.style.display="block";clearTimeout(window._toast);window._toast=setTimeout(()=>t.style.display="none",ms||2600)}
+function save(){let cur=JSON.stringify(state);if(cur!==lastSnap){undoStack.push(lastSnap);if(undoStack.length>100)undoStack.shift();redoStack=[];lastSnap=cur}localStorage.setItem(storageKey,cur);persistUndo();render()}
+function applySnap(snap){state=JSON.parse(snap);lastSnap=snap;try{localStorage.setItem(storageKey,snap)}catch(e){}persistUndo();render()}
+const UK="bi-undo";let _ut;
+function persistUndo(){clearTimeout(_ut);_ut=setTimeout(pushUndo,300)}
+function pushUndo(){clearTimeout(_ut);let u=undoStack.slice(-10),r=redoStack.slice(-10);for(;;){try{localStorage.setItem(UK,JSON.stringify({c:lastSnap,u,r}));return}catch(e){if(!u.length&&!r.length)return;u=u.slice(Math.ceil(u.length/2));r=r.slice(Math.ceil(r.length/2))}}}
+function chg(a,b){let m=new Map(a.items.map(x=>[x.id,JSON.stringify(x)])),o=[];b.items.forEach(x=>{if(m.get(x.id)!==JSON.stringify(x))o.push(x.id);m.delete(x.id)});m.forEach((v,k)=>o.push(k));return o}
+function afterUndo(prev,w){let ids=chg(prev,state);if(!ids.length){toast(w);return}let id=ids[0],it=state.items.find(x=>x.id===id)||prev.items.find(x=>x.id===id),txt=flashItem(prev,id);toast(`${w}: «${it.name}» · ${txt}`+(ids.length>1?` (+${ids.length-1})`:""),5000)}
+function undo(){if(!undoStack.length){toast("Нечего отменять");return}redoStack.push(lastSnap);let prev=state;applySnap(undoStack.pop());afterUndo(prev,"Отменено")}
+function redo(){if(!redoStack.length){toast("Нечего возвращать");return}undoStack.push(lastSnap);let prev=state;applySnap(redoStack.pop());afterUndo(prev,"Возвращено")}
+function loadBackups(){try{return JSON.parse(localStorage.getItem(backupKey))||[]}catch(e){return[]}}
+function storeBackups(list){let au=list.filter(b=>b.auto);while(au.length>20)list.splice(list.indexOf(au.shift()),1);let ma=list.filter(b=>!b.auto);while(ma.length>12)list.splice(list.indexOf(ma.shift()),1);
+ try{localStorage.setItem(backupKey,JSON.stringify(list));return true}catch(e){while(list.length>1){list.shift();try{localStorage.setItem(backupKey,JSON.stringify(list));return true}catch(e2){}}return false}}
+function addBackup(label,auto){if(!state.items.length)return 0;let data=JSON.stringify(state),list=loadBackups();if(list.length&&list[list.length-1].data===data)return 0;list.push({t:new Date().toISOString(),label,auto:!!auto,n:state.items.length,last:state.last||null,data});return storeBackups(list)?1:-1}
+function autoBackup(gap){let last=loadBackups().filter(b=>b.auto).pop();if(last&&Date.now()-new Date(last.t)<gap)return;addBackup("Авто",true)}
+function fmtT(iso){return new Date(iso).toLocaleString(lang==="ro"?"ro-RO":"ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+function renderBackups(){let list=loadBackups();$("bkList").innerHTML=list.length?list.slice().reverse().map((b,i)=>{let idx=list.length-1-i;return `<div class="bkitem"><div><b>${esc(fmtT(b.t))}</b> · ${esc(T(b.label))}<div class="small">${T("Позиций")}: ${b.n}${b.last?` · ${T("последняя")}: «${esc(b.last.n)}»${b.last.a?" ("+T(b.last.a)+")":""}`:""}</div></div><div class="bkbtns"><button data-bk="restore" data-i="${idx}">${T("Восстановить")}</button><button class="danger" data-bk="del" data-i="${idx}">✕</button></div></div>`}).join(""):`<div class="small">${T("Копий пока нет")}</div>`}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fmt(n){return Number.isInteger(n)?String(n):String(n).replace(".",",")}
+function parseQty(v){if(typeof v==="number")return Number.isFinite(v)?v:0;let n=Number(String(v??"").trim().replace(/\s/g,"").replace(",", "."));return Number.isFinite(n)?n:0}
+function cnt(it){let v=it.counts?.[P];return v!==null&&v!==undefined}
+function render(){
+ $("undoBtn").disabled=!undoStack.length;$("redoBtn").disabled=!redoStack.length;
+ document.querySelectorAll("#pp button").forEach(b=>b.classList.toggle("on",b.dataset.p===(view==="total"?"total":P)));
+ document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b.dataset.m===mode));
+ let q=$("q").value.trim().toLowerCase(),done=state.items.filter(view==="total"?(it=>it.counts?.["Сотрудник 1"]!=null||it.counts?.["Сотрудник 2"]!=null):cnt).length;
+ let list=state.items.filter(it=>{let c=cnt(it);if(mode==="unc"&&c&&!touched.has(it.id))return false;if(mode==="done"&&!c)return false;return !q||[it.name,it.category,it.unit].join(" ").toLowerCase().includes(q)});
+ $("pb").style.width=(state.items.length?done/state.items.length*100:0)+"%";
+ $("ct").textContent=`${done}/${state.items.length}`+(list.length!==state.items.length?` · ${T("показано")} ${list.length}`:"");
+ $("L").innerHTML=list.length?list.map(it=>{let c=cnt(it),nm=`<div><div class="nm">${esc(it.name)}</div><div class="un">${esc([it.category,it.unit].filter(Boolean).join(" · "))}</div></div>`;
+  if(view==="total"){let a=it.counts?.["Сотрудник 1"],b=it.counts?.["Сотрудник 2"],f=v=>v==null?"—":fmt(v);return `<div class="it${a!=null||b!=null?" c":""}" data-id="${esc(it.id)}">${nm}<div class="tt"><span>${PL(1)}: ${f(a)}</span><span>${PL(2)}: ${f(b)}</span><b>${a==null&&b==null?"—":fmt(r3((a||0)+(b||0)))}</b></div></div>`}
+  return `<div class="it${c?" c":""}" data-id="${esc(it.id)}" data-u="${c?0:1}">${nm}<div class="ct"><button data-a="m">−</button><button class="v" data-a="o">${c?fmt(it.counts[P]):"—"}</button><button class="primary" data-a="p">+</button></div></div>`}).join(""):`<div class="empty">${state.items.length?(q?T("Ничего не найдено")+`<br><button class="primary" data-addq="1" style="margin-top:12px">+ ${T("Добавить")} «${esc($("q").value.trim())}»</button>`:T("Ничего не найдено")):T("Меню → Импорт Excel или + Позиция")}</div>`;
+ if(cur&&$("sh").open)shUp()
+}
+function getItem(id){return state.items.find(x=>x.id===id)}
+const r3=v=>Math.round(v*1000)/1000,ts=()=>Math.floor(Date.now()/1000),pi=()=>P==="Сотрудник 2"?2:1,fx=e=>String(e).replace(/\*/g,"×").replace(/\//g,"÷").replace(/\./g,",");
+function setQty(it,v,e){let old=it.counts?.[P];if(!it.counts)it.counts={};let n=Math.max(0,r3(v)),dl=r3(n-(old??0));it.counts[P]=n;
+ if(dl!==0||old==null){let L=it.log||(it.log=[]);L.push(e?[pi(),dl,ts(),e]:[pi(),dl,ts()]);if(L.length>60)L.shift()}
+ touched.add(it.id);state.last={id:it.id,n:it.name,p:P};if(navigator.vibrate)navigator.vibrate(8);save()}
+function hist(it){let L=it.log||[],sm=[0,0,0],c=[0,it.counts?.["Сотрудник 1"]??0,it.counts?.["Сотрудник 2"]??0];
+ L.forEach(x=>{sm[x[0]]=x[1]==="r"?0:r3(sm[x[0]]+x[1])});let run=[0,r3(c[1]-sm[1]),r3(c[2]-sm[2])],out=[];
+ if(run[1]||run[2])out.push({s:T("было до истории")+": "+[run[1]&&PL(1)+" "+fmt(run[1]),run[2]&&PL(2)+" "+fmt(run[2])].filter(Boolean).join(", ")});
+ L.forEach(x=>{let p=x[0],t;if(x[1]==="r"){run[p]=0;t=T("сброс")}else{run[p]=r3(run[p]+x[1]);let d=x[1];t=d===0?T("отмечено: 0"):(d>0?"+":"−")+fmt(Math.abs(d))+(x[3]&&/[+\-*\/×x]/.test(x[3].replace(/^\s*-/,""))?" ("+fx(x[3])+")":"")}out.push({t:x[2],p,s:t,r:run[p]})});return out}
+function shHist(it){let h=hist(it).reverse();$("hs").innerHTML=h.length?h.map(x=>x.t?`<div class="hr"><span class="small">${esc(fmtT(x.t*1000))} · ${PL(x.p)}</span><b>${esc(x.s)}</b><span class="small">→ ${fmt(x.r)}</span></div>`:`<div class="hr"><span class="small">${esc(x.s)}</span></div>`).join(""):'<div class="small" style="padding:8px 0">'+T("Пока пусто")+'</div>'}
+function shUp(){let it=getItem(cur);if(!it){$("sh").close();return}$("shn").textContent=it.name;$("shv").textContent=cnt(it)?fmt(it.counts[P]):"—";shHist(it);qcRender(it)}
+function qcRender(it){let u=String(it.unit||"").trim().toLowerCase().replace(/\.$/,""),ch=/^(l|л|литр\w*)$/.test(u)?[".1",".25",".5",".7"]:/^(kg|кг)$/.test(u)?[".1",".5","1","5"]:[".5","1","5","10"];$("qc").innerHTML=ch.map(q=>`<button data-q="${q}">+${fmt(+q)}</button>`).join("")}
+function calc(s){s=String(s).replace(/,/g,".").replace(/\s/g,"").replace(/[×x]/g,"*");if(!s||!/^[\d+\-*/().]+$/.test(s))return NaN;try{let r=Function('"use strict";return('+s+')')();return Number.isFinite(r)?r:NaN}catch(e){return NaN}}
+function shAdd(sign){let it=getItem(cur),a=$("ai"),raw=a.value,d=calc(raw);if(!it)return;if(isNaN(d)||d===0){toast("Введи число, например 12*6");return}let c0=it.counts?.[P]??0,ad=Math.abs(d);if(sign>0&&(ad>=200||(c0>0&&ad>=30&&ad>=4*c0))&&!confirm(`Добавить ${fmt(ad)} к ${fmt(c0)}? Это намного больше обычного.`))return;let e=a.dataset.e&&d===+a.dataset.r?a.dataset.e:raw;setQty(it,(it.counts?.[P]??0)+sign*Math.abs(d),e);a.value="";delete a.dataset.e;$("pv").textContent=""}
+$("L").addEventListener("click",e=>{let b=e.target.closest("button[data-a]");if(!b)return;let id=b.closest(".it").dataset.id,it=getItem(id);if(!it)return;let v=it.counts?.[P]??0;
+ if(b.dataset.a==="p")setQty(it,v+1);else if(b.dataset.a==="m")setQty(it,v-1);else{cur=id;$("ai").value="";shUp();$("sh").showModal()}});
+$("sh").addEventListener("click",e=>{if(e.target===$("sh")){$("sh").close();return}let b=e.target.closest("button");if(!b)return;let it=getItem(cur);if(!it)return;
+ if(b.dataset.k)key(b.dataset.k);else if(b.dataset.q)setQty(it,(it.counts?.[P]??0)+ +b.dataset.q);
+ else if(b.id==="ad")shAdd(1);else if(b.id==="sb")shAdd(-1);
+ else if(b.id==="rs"){if(cnt(it))(it.log||(it.log=[])).push([pi(),"r",ts()]);if(it.counts)delete it.counts[P];touched.add(it.id);state.last={id:it.id,n:it.name,p:P,a:"сброшена"};save()}
+ else if(b.id==="dl"){if(!confirm(`Удалить «${it.name}»? Количества обоих сотрудников тоже удалятся (можно отменить кнопкой ↶).`))return;state.items=state.items.filter(x=>x!==it);state.last={id:it.id,n:it.name,p:P,a:"удалена"};$("sh").close();save();toast("Позиция удалена")}
+ else if(b.id==="shc"||b.id==="shx")$("sh").close()});
+$("sh").addEventListener("close",()=>{cur=null});
+$("ai").addEventListener("keydown",e=>{if(e.key==="Enter")shAdd(1)});
+function updPv(){let a=$("ai"),r=calc(a.value);if(a.dataset.e&&r!==+a.dataset.r)delete a.dataset.e;$("pv").textContent=!isNaN(r)&&/[+\-*\/×x]/.test(a.value.replace(/^\s*-/,""))?"= "+fmt(r3(r)):""}
+$("ai").addEventListener("input",updPv);
+function key(k){let a=$("ai");if(k==="=")return doEq();a.value=k==="⌫"?a.value.slice(0,-1):k==="C"?"":a.value+k;delete a.dataset.e;updPv()}
+function doEq(){let a=$("ai"),r=calc(a.value);if(isNaN(r)){toast("Не могу посчитать");return}a.dataset.e=a.value.trim();a.dataset.r=r3(r);a.value=fmt(r3(r));$("pv").textContent=fx(a.dataset.e)+" = "+fmt(r3(r))}
+$("pp").onclick=e=>{let b=e.target.closest("button");if(!b)return;if(b.dataset.p==="total")view="total";else{view="emp";P=b.dataset.p;localStorage.setItem("bi-p",P)}touched.clear();render()};
+document.querySelector(".f").addEventListener("click",e=>{let b=e.target.closest(".chip");if(!b)return;mode=b.dataset.m;touched.clear();render()});
+$("q").addEventListener("input",render);
+
+$("mn").onclick=()=>{$("mt").textContent=T(state.name);$("mu").showModal()};
+$("mu").addEventListener("click",e=>{if(e.target===$("mu")||e.target.closest("button"))$("mu").close()});
+$("renameBtn").onclick=()=>{let n=prompt("Название инвентаризации",state.name);if(n===null)return;state.name=n.trim()||"Новая инвентаризация";save()};
+$("addItemBtn").onclick=()=>{$("newName").value="";$("newCategory").value="";$("newUnit").value="шт.";$("itemDialog").showModal()};
+$("cancelItem").onclick=()=>$("itemDialog").close();
+$("L").addEventListener("click",e=>{if(!e.target.closest("[data-addq]"))return;$("newName").value=$("q").value.trim();$("newCategory").value="";$("newUnit").value="шт.";$("itemDialog").showModal()});
+$("saveItem").onclick=()=>{let name=$("newName").value.trim();if(!name){toast("Укажи название");return}state.items.push({id:crypto.randomUUID(),name,category:$("newCategory").value.trim(),unit:$("newUnit").value.trim(),counts:{}});$("itemDialog").close();save();toast("Позиция добавлена")};
+$("importBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let rows=await readSpreadsheet(f);if(!rows.length)throw Error("В файле не найдены строки с товарами");let parsed=rowsToItems(rows);if(!parsed.length)throw Error("Не удалось определить названия позиций");let old=state.items,nk=x=>String(x.name).trim().toLowerCase().replace(/\s+/g," ");
+ if(old.length&&!confirm(`Обновить список по Excel (${parsed.length} позиций)? Введённые количества и история сохранятся.`))return;
+ let byId=new Map(old.map(x=>[x.id,x])),byName=new Map(),used=new Set(),kept=0,has=o=>Object.keys(o.counts||{}).length>0||!!(o.log&&o.log.length);
+ old.forEach(x=>{if(!byName.has(nk(x)))byName.set(nk(x),x)});
+ parsed.forEach(n=>{let o=byId.get(n.id);if(!o||used.has(o)){o=byName.get(nk(n));if(o&&used.has(o))o=null}if(!o)return;used.add(o);if(has(o))kept++;n.counts={...n.counts,...(o.counts||{})};if(o.log)n.log=o.log;if(!n.category&&o.category)n.category=o.category});
+ let extra=old.filter(o=>!used.has(o)&&has(o));
+ if(!old.length||state.name==="Новая инвентаризация")state.name=f.name.replace(/\.(xlsx|xls|csv)$/i,"");
+ let l=state.last;state.items=[...parsed,...extra];if(l){let t=state.items.find(x=>nk(x)===String(l.n).trim().toLowerCase().replace(/\s+/g," "));if(t)l.id=t.id}
+ save();toast(`Импортировано позиций: ${parsed.length}`+(kept?`; сохранены данные у ${kept}`:"")+(extra.length?`; оставлено старых с данными: ${extra.length}`:""))}catch(err){alert("Ошибка импорта: "+err.message)}finally{e.target.value=""}};
+function rowsToItems(rows){
+ let clean=rows.filter(r=>r.some(c=>String(c??"").trim()!==""));if(!clean.length)return[];
+ let norm=s=>String(s??"").trim().toLowerCase().replace(/ё/g,"е");
+ let header=clean[0].map(norm);
+ let find=keys=>header.findIndex(h=>keys.some(k=>h===k||h.includes(k)));
+ let ni=find(["название","наименование","товар","позиция","product","item","name"]);
+ let ci=find(["категория","группа","category"]);
+ let ui=find(["единица","ед.изм","ед изм","unit","measure"]);
+ let qi=find(["количество","кол-во","qty","quantity","остаток"]);
+ let hasHeader=ni>=0;
+ if(!hasHeader){ni=0;ci=-1;ui=-1;qi=-1}
+ let start=hasHeader?1:0,out=[];
+ clean.slice(start).forEach((r,idx)=>{let name=String(r[ni]??"").trim();if(!name)return;let q=qi>=0?parseQty(r[qi]):null;let counts={};if(q!==null&&String(r[qi]??"").trim()!=="")counts["Сотрудник 1"]=q;
+ let category=ci>=0?String(r[ci]??"").trim():"";
+ let unit=ui>=0?String(r[ui]??"").trim():"";
+ // Stable key from source row + item fields: two phones importing the same Excel get matching IDs.
+ let seed=`${idx}|${name.trim().toLowerCase()}|${category.toLowerCase()}|${unit.toLowerCase()}`;
+ let hash=2166136261;for(let k=0;k<seed.length;k++){hash^=seed.charCodeAt(k);hash=Math.imul(hash,16777619)}
+ let stableId="excel-"+(hash>>>0).toString(16);
+ out.push({id:stableId,name,category,unit,counts,sourceOrder:idx})});
+ return out
+}
+async function readSpreadsheet(file){
+ let ext=file.name.split(".").pop().toLowerCase();
+ if(ext==="csv"){let text=await file.text();return parseCSV(text)}
+ if(!window.XLSX)throw Error("Библиотека Excel ещё не загружена. Подключись к интернету и перезагрузи приложение либо сохрани файл как CSV.");
+ let data=await file.arrayBuffer();let wb=XLSX.read(data,{type:"array"});let ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{header:1,defval:"",raw:false})
+}
+function parseCSV(text){let first=text.split(/\r?\n/,1)[0]||"",sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";let rows=[],row=[],cell="",quote=false;for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'&&quote&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')quote=!quote;else if(c===sep&&!quote){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quote){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(x=>x.trim()))rows.push(row);return rows}
+$("exportBtn").onclick=()=>{
+ if(!state.items.length){toast("Нет позиций для экспорта");return}
+ let tot=it=>{let a=it.counts?.["Сотрудник 1"],b=it.counts?.["Сотрудник 2"];return a==null&&b==null?"":Math.round(((a||0)+(b||0))*1000)/1000};
+ let hx=it=>hist(it).map(x=>x.t?`${fmtT(x.t*1000).slice(-5)} ${PL(x.p)} ${x.s} → ${fmt(x.r)}`:x.s).join("\n");
+ let rows=[[T("Позиция"),T("Количество"),T("История")]];state.items.forEach(it=>rows.push([it.name,tot(it),hx(it)]));
+ if(window.XLSX){let wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows),th={style:"thin",color:{rgb:"BFC9C2"}},bd={top:th,bottom:th,left:th,right:th};
+  rows.forEach((r,i)=>[0,1,2].forEach(c=>{let ref=XLSX.utils.encode_cell({r:i,c}),cell=ws[ref]||(ws[ref]={t:"s",v:""});
+   cell.s=i===0?{font:{bold:true,color:{rgb:"FFFFFF"},sz:12},fill:{patternType:"solid",fgColor:{rgb:"1F6B47"}},alignment:{horizontal:c===1?"center":"left",vertical:"center",wrapText:true},border:bd}
+   :{font:{sz:c===2?11:12,bold:c===1},fill:{patternType:"solid",fgColor:{rgb:i%2?"FFFFFF":"DCEFE3"}},alignment:{horizontal:c===1?"center":"left",vertical:"center",wrapText:true},border:bd};
+   if(c===1&&i)cell.z="0.###"}));
+  ws["!cols"]=[{wch:50},{wch:13},{wch:62}];ws["!rows"]=rows.map((r,i)=>({hpt:i?Math.max(21,15*String(r[2]).split("\n").length+4):24}));
+  XLSX.utils.book_append_sheet(wb,ws,T("Инвентаризация"));XLSX.writeFile(wb,(state.name||"inventory")+".xlsx")}
+ else{let csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\r\n");download(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),(state.name||"inventory")+".csv")}
+};
+function download(blob,name){let a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+async function shareFile(bl,fn){for(const[n,t]of[[fn,"application/json"],[fn.replace(/\.json$/,".txt"),"text/plain"]]){try{let f=new File([bl],n,{type:t});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:n});return true}}catch(e){if(e&&e.name==="AbortError")return true}}return false}
+$("backupBtn").onclick=async()=>{let payload={format:"bar-inventory-transfer",version:1,inventoryName:state.name,items:state.items,exportedAt:new Date().toISOString(),exportedBy:person()},fn=(state.name||"inventory")+"-"+person().replace(/\s/g,"-")+".json",bl=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ if(await shareFile(bl,fn))return;download(bl,fn);toast("Поделиться не поддерживается, файл скачан")};
+$("mergeBtn").onclick=()=>$("jsonInput").click();
+$("jsonInput").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let incoming=JSON.parse(await f.text());if(incoming.format!=="bar-inventory-transfer"||!Array.isArray(incoming.items))throw Error("Это не файл передачи Bar Inventory");let me=pi(),others=["Сотрудник 1","Сотрудник 2"].filter(p=>p!==P);
+ if(incoming.exportedBy===P){let O=others[0],oi=O==="Сотрудник 2"?2:1;if(!confirm(`В файле данные «${P}», у тебя выбран тот же сотрудник. Записать их как «${O}»?`))return;
+  incoming.items.forEach(src=>{src.counts=src.counts?.[P]==null?{}:{[O]:src.counts[P]};src.log=(src.log||[]).filter(x=>x[0]===me).map(x=>[oi,...x.slice(1)])})}
+ if(!state.items.length){state=incomingToState(incoming);state.items.forEach(it=>{if(it.counts)delete it.counts[P];if(it.log)it.log=it.log.filter(x=>x[0]!==me)});save();toast("Список импортирован");return}
+ let upd=0,added=0;
+ incoming.items.forEach(src=>{let dst=state.items.find(x=>x.id===src.id)||state.items.find(x=>x.name.trim().toLowerCase()===String(src.name).trim().toLowerCase()&&x.category===src.category),ch=0;
+  if(!dst){dst={...src,id:src.id||crypto.randomUUID(),counts:{}};state.items.push(dst);added++}
+  if(!dst.counts)dst.counts={};
+  others.forEach(p=>{let v=src.counts?.[p]??null,o=dst.counts[p]??null;if(v!==o){ch=1;if(v===null)delete dst.counts[p];else dst.counts[p]=v}});
+  dst.log=(dst.log||[]).filter(x=>x[0]===me).concat((src.log||[]).filter(x=>x[0]!==me)).sort((a,b)=>a[2]-b[2]).slice(-60);if(!dst.log.length)delete dst.log;
+  if(ch)upd++});
+ if(!upd&&!added){toast(incoming.items.some(x=>others.some(p=>x.counts?.[p]!=null))?"Изменений нет":"В файле нет данных другого сотрудника. Проверь, что на втором телефоне выбран другой сотрудник.");return}
+ save();toast(`Получено: обновлено ${upd}, новых ${added}`)
+ }catch(err){alert("Не удалось объединить: "+err.message)}finally{e.target.value=""}};
+function incomingToState(x){return{name:x.inventoryName||"Импортированная инвентаризация",items:x.items,version:1}}
+$("clearBtn").onclick=()=>{if(!confirm("Очистить все количества и историю у обоих сотрудников? Каталог позиций сохранится. Отменить можно кнопкой ↶."))return;state.items.forEach(it=>{it.counts={};delete it.log});delete state.last;touched.clear();save();toast("Всё очищено")};
+try{let s=localStorage.getItem(storageKey);if(s)state=JSON.parse(s)}catch(e){}
+lastSnap=JSON.stringify(state);try{let x=JSON.parse(localStorage.getItem(UK));if(x&&x.c===lastSnap){undoStack=x.u||[];redoStack=x.r||[]}}catch(e){}
+$("undoBtn").onclick=undo;$("redoBtn").onclick=redo;
+$("backupsBtn").onclick=()=>{renderBackups();$("backupDialog").showModal()};
+$("closeBackups").onclick=()=>$("backupDialog").close();
+$("bkCreate").onclick=()=>{if(!state.items.length){toast("Нет позиций для копии");return}let r=addBackup("Вручную",false);toast(r===1?"Копия создана":r===0?"Такая копия уже есть":"Не хватило места в памяти, скачай файл");renderBackups()};
+$("bkDownload").onclick=()=>{if(!state.items.length){toast("Нет позиций для копии");return}let stamp=new Date().toISOString().slice(0,16).replace(/[:T]/g,"-");download(new Blob([JSON.stringify({format:"bar-inventory-backup",version:1,exportedAt:new Date().toISOString(),state},null,2)],{type:"application/json"}),(state.name||"inventory")+"-backup-"+stamp+".json");toast("Файл копии создан")};
+$("bkFromFile").onclick=()=>$("bkFileInput").click();
+$("bkFileInput").onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text()),st=null;if(x.format==="bar-inventory-backup"&&x.state&&Array.isArray(x.state.items))st=x.state;else if(x.format==="bar-inventory-transfer"&&Array.isArray(x.items))st=incomingToState(x);if(!st)throw Error("Это не файл копии Bar Inventory");if(!confirm(`Восстановить из файла (${st.items.length} позиций)? Текущие данные будут заменены, это можно отменить кнопкой «Назад».`))return;addBackup("Перед восстановлением",false);let prev=state;state=st;save();renderBackups();$("backupDialog").close();afterRestore(prev)}catch(err){alert("Не удалось восстановить: "+err.message)}finally{e.target.value=""}};
+$("bkList").addEventListener("click",e=>{let b=e.target.closest("button[data-bk]");if(!b)return;let list=loadBackups(),i=+b.dataset.i,bk=list[i];if(!bk)return;
+ if(b.dataset.bk==="del"){if(!confirm("Удалить эту копию?"))return;list.splice(i,1);storeBackups(list);renderBackups();return}
+ if(!confirm(`Восстановить копию от ${fmtT(bk.t)} (${bk.n} позиций)? Текущие данные будут заменены, это можно отменить кнопкой «Назад».${bk.last?`\nПоследняя тронутая позиция: «${bk.last.n}»`:""}`))return;
+ addBackup("Перед восстановлением",false);let prev=state;state=JSON.parse(bk.data);save();renderBackups();$("backupDialog").close();afterRestore(prev)});
+function flashItem(prev,id){mode="all";$("q").value="";render();
+ let a0=prev&&prev.items.find(x=>x.id===id),ci=state.items.find(x=>x.id===id),f=v=>v==null?"—":fmt(v);
+ let d=["Сотрудник 1","Сотрудник 2"].map(p=>{let a=a0?.counts?.[p]??null,b=ci?.counts?.[p]??null;return a===b?null:`${PL(p.slice(-1))}: ${f(a)} → ${f(b)}`}).filter(Boolean),txt=d.length?d.join(" · "):T("без изменений");
+ setTimeout(()=>{let el=document.querySelector(`.it[data-id="${CSS.escape(id)}"]`);if(!el)return;let hs=document.querySelector("header").offsetHeight;
+  window.scrollTo({top:Math.max(0,scrollY+el.getBoundingClientRect().top-(innerHeight-el.offsetHeight)/2-hs/2),behavior:"smooth"});
+  setTimeout(()=>{el.classList.remove("bl");void el.offsetWidth;el.classList.add("bl");let tag=document.createElement("div");tag.className="df";tag.textContent=txt;el.appendChild(tag);el.addEventListener("animationend",()=>{el.classList.remove("bl");setTimeout(()=>tag.remove(),3000)},{once:true})},650)},200);return txt}
+function afterRestore(prev){let l=state.last;if(!l){mode="all";$("q").value="";render();toast("Копия восстановлена");return}let txt=flashItem(prev,l.id);toast(`Восстановлено. Последняя позиция: «${l.n}»${l.a?" ("+l.a+")":""} · ${txt}`,7000)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){autoBackup(0);pushUndo()}});addEventListener("pagehide",()=>{autoBackup(0);pushUndo()});setInterval(()=>autoBackup(0),60000);
+let _wl=null;const WK="bi-wake";
+async function wake(){try{if(localStorage.getItem(WK)==="1"&&!_wl&&navigator.wakeLock&&document.visibilityState==="visible"){let l=await navigator.wakeLock.request("screen");_wl=l;l.addEventListener("release",()=>{if(_wl===l)_wl=null})}}catch(e){_wl=null}}
+function unwake(){try{if(_wl)_wl.release()}catch(e){}_wl=null}
+function wkLabel(){$("wkBtn").textContent=T(localStorage.getItem(WK)==="1"?"Экран не гаснет: вкл":"Экран не гаснет: выкл")}
+$("wkBtn").onclick=()=>{let on=localStorage.getItem(WK)==="1";localStorage.setItem(WK,on?"0":"1");on?unwake():wake();wkLabel();toast(on?"Экран будет гаснуть как обычно":"Экран не гаснет, пока приложение открыто")};
+document.addEventListener("visibilitychange",()=>{document.hidden?unwake():wake()});addEventListener("pagehide",unwake);
+wkLabel();wake();
+let _ip=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();_ip=e});
+if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true)$("instBtn").style.display="none";
+$("instBtn").onclick=()=>{if(_ip){_ip.prompt();_ip=null;return}
+ if(location.protocol!=="https:"&&location.hostname!=="localhost"){alert("Установка работает только когда приложение открыто по ссылке https (например, GitHub Pages), а не из файла на телефоне.");return}
+ alert(/iPhone|iPad|iPod/.test(navigator.userAgent)?"iPhone: открой эту ссылку в Safari, нажми «Поделиться» (квадрат со стрелкой) → «На экран «Домой»» → «Добавить».":"Android: в Chrome нажми меню ⋮ → «Установить приложение» (или «Добавить на главный экран»).")};
+$("lg").onclick=$("lg2").onclick=()=>setLang(lang==="ro"?"ru":"ro");document.documentElement.lang=lang;$("lg").textContent=$("lg2").textContent=lang==="ro"?"Русский":"Română";applyDom();
+render();
+</script>
+<script src="xlsx.bundle.js" onload="window._xlsxReady=true"></script>
+<script>if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});</script>
+</body></html>
